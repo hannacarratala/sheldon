@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Rubik cube icon — simplified 2D isometric representation
+  using the four Sheldon brand colors: red, green, blue, yellow
+-->
+<vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Top face (blue) -->
+    <path
+        android:fillColor="#1E88E5"
+        android:pathData="M48,8 L80,24 L48,40 L16,24 Z"/>
+
+    <!-- Left face (red) -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M16,24 L48,40 L48,72 L16,56 Z"/>
+
+    <!-- Right face (green) -->
+    <path
+        android:fillColor="#43A047"
+        android:pathData="M80,24 L80,56 L48,72 L48,40 Z"/>
+
+    <!-- Top face grid lines -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.2"
+        android:strokeAlpha="0.6"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M37.3,18.7 L69.3,34.7 M48,13.3 L48,40"/>
+
+    <!-- Left face grid lines -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.2"
+        android:strokeAlpha="0.6"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M16,34.7 L48,50.7 M16,45.3 L48,61.3"/>
+
+    <!-- Right face grid lines -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.2"
+        android:strokeAlpha="0.6"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M48,50.7 L80,34.7 M48,61.3 L80,45.3"/>
+
+    <!-- Yellow accents on corners -->
+    <path
+        android:fillColor="#F9A825"
+        android:pathData="M46,38 L50,38 L50,42 L46,42 Z"/>
+</vector>
