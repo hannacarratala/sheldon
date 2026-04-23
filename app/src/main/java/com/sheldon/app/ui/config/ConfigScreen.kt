@@ -24,9 +24,16 @@ fun ConfigScreen(
     onStart: (playerName: String, seconds: Int, correctToLevelUp: Int) -> Unit,
     onBack: () -> Unit
 ) {
+    val defaultSeconds = when (difficulty) {
+        Difficulty.EASY     -> 20f
+        Difficulty.MEDIUM   -> 15f
+        Difficulty.HARD     -> 10f
+        Difficulty.TRAINING -> 20f
+    }
+
     var playerName       by remember { mutableStateOf("") }
-    var sliderValue      by remember { mutableFloatStateOf(10f) }
-    var iterationsValue  by remember { mutableFloatStateOf(5f) }
+    var sliderValue      by remember { mutableFloatStateOf(defaultSeconds) }
+    var iterationsValue  by remember { mutableFloatStateOf(20f) }
     val seconds          = sliderValue.roundToInt()
     val correctToLevelUp = iterationsValue.roundToInt()
 

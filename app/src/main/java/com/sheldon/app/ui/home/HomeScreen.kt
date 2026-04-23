@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,7 +23,10 @@ import com.sheldon.app.domain.model.Difficulty
 import com.sheldon.app.ui.theme.*
 
 @Composable
-fun HomeScreen(onDifficultySelected: (Difficulty) -> Unit) {
+fun HomeScreen(
+    onDifficultySelected: (Difficulty) -> Unit,
+    onViewScores: () -> Unit
+) {
     var showHelp by remember { mutableStateOf(false) }
     val context  = LocalContext.current
 
@@ -42,6 +46,20 @@ fun HomeScreen(onDifficultySelected: (Difficulty) -> Unit) {
                 imageVector        = Icons.Outlined.HelpOutline,
                 contentDescription = "Ayuda",
                 tint               = SheldonBlue,
+                modifier           = Modifier.size(28.dp)
+            )
+        }
+
+        IconButton(
+            onClick  = onViewScores,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(12.dp)
+        ) {
+            Icon(
+                imageVector        = Icons.Outlined.EmojiEvents,
+                contentDescription = "Ver puntajes",
+                tint               = SheldonYellow,
                 modifier           = Modifier.size(28.dp)
             )
         }

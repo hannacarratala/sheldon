@@ -62,7 +62,7 @@ fun ResultScreen(
             Text(playerName, fontSize = 16.sp, color = SheldonGray)
             Spacer(Modifier.height(10.dp))
             Text(
-                text       = "$score / $total",
+                text       = "$score",
                 fontSize   = 54.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color      = accentColor
@@ -70,9 +70,10 @@ fun ResultScreen(
             Spacer(Modifier.height(6.dp))
             val avgSec = "%.1f".format(avgReactionMs / 1000.0)
             Text(
-                text     = "Tiempo de reacción promedio: ${avgSec}s",
-                fontSize = 14.sp,
-                color    = SheldonGray
+                text       = "Tiempo de reacción promedio: ${avgSec}s",
+                fontSize   = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                color      = SheldonGray
             )
             if (isTraining) {
                 Spacer(Modifier.height(8.dp))
@@ -171,22 +172,22 @@ private fun RankingCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment     = Alignment.CenterVertically
                 ) {
-                    Text("${i + 1}. ${s.playerName}", fontSize = 13.sp, color = SheldonText)
+                    Text("${i + 1}. ${s.playerName}", fontSize = 18.sp, color = SheldonText)
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment     = Alignment.CenterVertically
                     ) {
                         if (s.avgReactionMs > 0) {
                             Text(
                                 text     = "${"%.1f".format(s.avgReactionMs / 1000.0)}s",
-                                fontSize = 12.sp,
+                                fontSize = 16.sp,
                                 color    = SheldonGray
                             )
                         }
                         Text(
                             text       = "${s.points}",
-                            fontSize   = 13.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize   = 22.sp,
+                            fontWeight = FontWeight.ExtraBold,
                             color      = color
                         )
                     }

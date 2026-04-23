@@ -18,4 +18,6 @@ sealed class Screen(val route: String) {
         fun route(d: Difficulty, player: String, score: Int, total: Int, avgReactionMs: Long) =
             "result/${d.jsonKey}/$player/$score/$total/$avgReactionMs"
     }
+
+    data object Scores : Screen("scores")
 }

@@ -5,6 +5,5 @@ data class Operation(
     val expression: String,
     val correctAnswer: Int,
     val wrongAnswers: List<Int>,
-    val levels: List<Int>,
-    val isTrap: Boolean = false
+    val levels: List<Int>
 )

@@ -46,9 +46,13 @@ fun GameScreen(
 
     LaunchedEffect(state.phase) {
         if (state.phase == GamePhase.Finished) {
-            val avgMs = if (state.reactionTimes.isEmpty()) 0L
-                        else state.reactionTimes.sum() / state.reactionTimes.size
-            onFinished(state.score, state.questionIndex, avgMs)
+            if (state.isTrainingMode) {
+                onStop()
+            } else {
+                val avgMs = if (state.reactionTimes.isEmpty()) 0L
+                            else state.reactionTimes.sum() / state.reactionTimes.size
+                onFinished(state.score, state.questionIndex, avgMs)
+            }
         }
     }
 
@@ -87,7 +91,6 @@ fun GameScreen(
                         OperationCard(
                             expression = state.currentOperation?.expression ?: "",
                             difficulty = state.difficulty,
-                            isTrap     = state.currentOperation?.isTrap == true,
                             trapResult = if (feedbackPhase?.isTrap == true) feedbackPhase.wasCorrect else null
                         )
                     }
@@ -221,7 +224,6 @@ private fun GameHeader(
 private fun OperationCard(
     expression: String,
     difficulty: Difficulty,
-    isTrap: Boolean = false,
     trapResult: Boolean? = null
 ) {
     val baseAccent = when (difficulty) {
@@ -233,13 +235,11 @@ private fun OperationCard(
     val borderColor = when {
         trapResult == true  -> SheldonGreen
         trapResult == false -> SheldonRed
-        isTrap              -> SheldonYellow
         else                -> baseAccent
     }
     val bgColor = when {
         trapResult == true  -> SheldonGreen.copy(alpha = 0.08f)
         trapResult == false -> SheldonRed.copy(alpha = 0.08f)
-        isTrap              -> SheldonYellow.copy(alpha = 0.06f)
         else                -> SheldonBg
     }
 
@@ -315,10 +315,8 @@ private fun AnswerGrid(
                     val baseColor   = buttonColors[(rowIdx * 2 + colIdx) % buttonColors.size]
                     val targetColor = when (val p = phase) {
                         is GamePhase.Feedback -> when {
-                            p.isTrap && p.wasCorrect  -> baseColor.copy(alpha = 0.25f)
-                            p.isTrap && !p.wasCorrect -> SheldonRed.copy(alpha = 0.45f)
-                            option.isCorrect          -> SheldonGreen
-                            else                      -> SheldonRed.copy(alpha = 0.35f)
+                            p.wasCorrect  -> baseColor.copy(alpha = 0.25f)
+                            else          -> SheldonRed.copy(alpha = 0.45f)
                         }
                         else -> baseColor
                     }

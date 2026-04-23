@@ -9,6 +9,7 @@ import com.sheldon.app.ui.config.ConfigScreen
 import com.sheldon.app.ui.game.GameScreen
 import com.sheldon.app.ui.home.HomeScreen
 import com.sheldon.app.ui.result.ResultScreen
+import com.sheldon.app.ui.result.ScoresScreen
 
 @Composable
 fun SheldonNavGraph(navController: NavHostController) {
@@ -20,8 +21,15 @@ fun SheldonNavGraph(navController: NavHostController) {
             HomeScreen(
                 onDifficultySelected = { difficulty ->
                     navController.navigate(Screen.Config.route(difficulty))
+                },
+                onViewScores = {
+                    navController.navigate(Screen.Scores.route)
                 }
             )
+        }
+
+        composable(Screen.Scores.route) {
+            ScoresScreen(onBack = { navController.popBackStack() })
         }
 
         composable(Screen.Config.route) { back ->

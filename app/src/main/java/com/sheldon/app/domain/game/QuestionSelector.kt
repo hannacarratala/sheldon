@@ -8,35 +8,28 @@ object QuestionSelector {
 
     private const val TRAP_PROBABILITY = 0.25f
 
-    fun buildOptions(operation: Operation): List<AnswerOption> {
-        return if (operation.isTrap) {
-            // All 4 options are wrong — player must NOT tap
+    data class QuestionSetup(val options: List<AnswerOption>, val isTrap: Boolean)
+
+    /**
+     * Returns the pool shuffled once. Each operation appears exactly once —
+     * no duplicates, no pre-injected trap copies.
+     */
+    fun buildSequence(operations: List<Operation>): List<Operation> = operations.shuffled()
+
+    /**
+     * Builds the 4 options for a question. With [TRAP_PROBABILITY] the correct
+     * answer is withheld and all 4 options are wrong (the player must let time expire).
+     * The returned [QuestionSetup.isTrap] flag drives game logic in the ViewModel.
+     */
+    fun buildQuestion(operation: Operation): QuestionSetup {
+        val isTrap = Random.nextFloat() < TRAP_PROBABILITY
+        val options = if (isTrap) {
             operation.wrongAnswers.shuffled().take(4).map { AnswerOption(it, false) }
         } else {
             val wrong = operation.wrongAnswers.shuffled().take(3)
-            (wrong.map { AnswerOption(it, false) } +
-                    AnswerOption(operation.correctAnswer, true))
+            (wrong.map { AnswerOption(it, false) } + AnswerOption(operation.correctAnswer, true))
                 .shuffled()
         }
-    }
-
-    /**
-     * Builds the full game sequence: shuffles all available operations
-     * and inserts trap questions at random positions.
-     * A trap reuses an existing operation but marks it with isTrap=true
-     * and its 4 wrong answers are shown — timing out earns the point.
-     */
-    fun buildSequence(operations: List<Operation>): List<Operation> {
-        val shuffled = operations.shuffled().toMutableList()
-        val result   = mutableListOf<Operation>()
-
-        for (op in shuffled) {
-            result.add(op)
-            if (Random.nextFloat() < TRAP_PROBABILITY) {
-                val trapBase = operations.random()
-                result.add(trapBase.copy(isTrap = true))
-            }
-        }
-        return result
+        return QuestionSetup(options, isTrap)
     }
 }

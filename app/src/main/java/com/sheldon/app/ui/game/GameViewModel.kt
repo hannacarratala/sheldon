@@ -21,6 +21,7 @@ data class GameUiState(
     val difficulty: Difficulty            = Difficulty.EASY,
     val isTrainingMode: Boolean           = false,
     val currentOperation: Operation?      = null,
+    val isTrap: Boolean                   = false,
     val answerOptions: List<AnswerOption> = emptyList(),
     val score: Int                        = 0,
     val questionIndex: Int                = 0,
@@ -28,6 +29,7 @@ data class GameUiState(
     val maxTime: Int                      = 10,
     val correctInCurrentLevel: Int        = 0,
     val lives: Int                        = 3,
+    // Reaction times for non-trap questions only — used to compute the average shown at end.
     val reactionTimes: List<Long>         = emptyList(),
     val questionStartTime: Long           = 0L,
     val phase: GamePhase                  = GamePhase.Question
@@ -65,8 +67,7 @@ class GameViewModel @Inject constructor(
 
     fun startGame(playerName: String, difficulty: Difficulty, secondsPerQuestion: Int, correctToLevelUp: Int) {
         this.correctToLevelUp = correctToLevelUp
-        val effectiveDifficulty = if (difficulty == Difficulty.TRAINING) Difficulty.EASY else difficulty
-        val pool = operationRepo.getByDifficulty(effectiveDifficulty)
+        val pool = operationRepo.getByDifficulty(effectiveDifficulty(difficulty))
         sequence = QuestionSelector.buildSequence(pool)
 
         _uiState.update {
@@ -90,10 +91,10 @@ class GameViewModel @Inject constructor(
         if (_uiState.value.phase != GamePhase.Question) return
         timerJob?.cancel()
 
-        val currentOp  = _uiState.value.currentOperation ?: return
-        val isTrap     = currentOp.isTrap
+        val isTrap     = _uiState.value.isTrap
         val wasCorrect = if (isTrap) false else option.isCorrect
         val reactionMs = System.currentTimeMillis() - _uiState.value.questionStartTime
+        val currentOp  = _uiState.value.currentOperation ?: return
 
         applyAnswerResult(wasCorrect, currentOp.correctAnswer, isTrap, reactionMs)
     }
@@ -104,11 +105,19 @@ class GameViewModel @Inject constructor(
         persistScore()
     }
 
-    private fun applyAnswerResult(wasCorrect: Boolean, correctAnswer: Int, isTrap: Boolean, reactionMs: Long) {
+    private fun applyAnswerResult(
+        wasCorrect: Boolean,
+        correctAnswer: Int,
+        isTrap: Boolean,
+        reactionMs: Long
+    ) {
         val newLives   = if (wasCorrect) _uiState.value.lives else _uiState.value.lives - 1
         val newCorrect = if (wasCorrect) _uiState.value.correctInCurrentLevel + 1
                          else _uiState.value.correctInCurrentLevel
-        val newReactionTimes = _uiState.value.reactionTimes + reactionMs
+
+        // Trap questions are excluded from the reaction-time average.
+        val newReactionTimes = if (isTrap) _uiState.value.reactionTimes
+                               else _uiState.value.reactionTimes + reactionMs
 
         _uiState.update {
             it.copy(
@@ -136,19 +145,20 @@ class GameViewModel @Inject constructor(
 
     private fun loadQuestion(index: Int) {
         if (index >= sequence.size) {
-            val effectiveDifficulty = if (_uiState.value.difficulty == Difficulty.TRAINING)
-                Difficulty.EASY else _uiState.value.difficulty
-            val pool = operationRepo.getByDifficulty(effectiveDifficulty)
+            val pool = operationRepo.getByDifficulty(effectiveDifficulty(_uiState.value.difficulty))
             sequence = QuestionSelector.buildSequence(pool)
             _uiState.update { it.copy(questionIndex = 0) }
             loadQuestion(0)
             return
         }
         val operation = sequence[index]
+        val setup     = QuestionSelector.buildQuestion(operation)
+
         _uiState.update {
             it.copy(
                 currentOperation  = operation,
-                answerOptions     = QuestionSelector.buildOptions(operation),
+                isTrap            = setup.isTrap,
+                answerOptions     = setup.options,
                 questionIndex     = index,
                 timeRemaining     = it.maxTime,
                 questionStartTime = System.currentTimeMillis(),
@@ -174,10 +184,12 @@ class GameViewModel @Inject constructor(
     }
 
     private fun handleTimeout() {
-        val currentOp  = _uiState.value.currentOperation ?: return
+        val isTrap    = _uiState.value.isTrap
+        val currentOp = _uiState.value.currentOperation ?: return
         val reactionMs = _uiState.value.maxTime * 1000L
 
-        if (currentOp.isTrap) {
+        if (isTrap) {
+            // Trap expired without tap → player wins the point; no reaction time counted.
             applyAnswerResult(wasCorrect = true, correctAnswer = -1, isTrap = true, reactionMs = reactionMs)
         } else {
             applyAnswerResult(wasCorrect = false, correctAnswer = currentOp.correctAnswer, isTrap = false, reactionMs = reactionMs)
@@ -218,9 +230,9 @@ class GameViewModel @Inject constructor(
     private fun persistScore() {
         if (_uiState.value.isTrainingMode) return
         viewModelScope.launch {
-            val state  = _uiState.value
-            val avgMs  = if (state.reactionTimes.isEmpty()) 0L
-                         else state.reactionTimes.sum() / state.reactionTimes.size
+            val state = _uiState.value
+            val avgMs = if (state.reactionTimes.isEmpty()) 0L
+                        else state.reactionTimes.sum() / state.reactionTimes.size
             scoreRepo.saveScore(
                 Score(
                     playerName    = state.playerName,
@@ -238,6 +250,9 @@ class GameViewModel @Inject constructor(
         Difficulty.MEDIUM   -> Difficulty.HARD
         Difficulty.HARD     -> null
     }
+
+    private fun effectiveDifficulty(difficulty: Difficulty): Difficulty =
+        if (difficulty == Difficulty.TRAINING) Difficulty.EASY else difficulty
 
     override fun onCleared() {
         super.onCleared()
